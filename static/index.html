@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mixture of Agents</title>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --accent: #4f46e5;
+      --accent-dark: #4338ca;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --star: #f59e0b;
+      --red-bg: #fef2f2; --red-text: #b91c1c; --red-border: #fecaca;
+      --yellow-bg: #fffbeb; --yellow-text: #92400e; --yellow-border: #fde68a;
+      --green-bg: #f0fdf4; --green-text: #166534; --green-border: #bbf7d0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    header { background: var(--accent); color: #fff; padding: 1.25rem 2rem; }
+    header h1 { font-size: 1.25rem; font-weight: 700; }
+    header p  { font-size: 0.8rem; opacity: 0.75; margin-top: 0.2rem; }
+
+    main { max-width: 860px; margin: 2rem auto; padding: 0 1rem 4rem; }
+
+    /* ── Input ── */
+    .input-card { background: var(--card); border-radius: 12px; padding: 1.25rem; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .input-row  { display: flex; gap: .75rem; align-items: flex-end; }
+    textarea {
+      flex: 1; padding: .75rem 1rem; border: 1.5px solid var(--border);
+      border-radius: 8px; font-size: .95rem; font-family: inherit;
+      resize: vertical; min-height: 72px; line-height: 1.5;
+    }
+    textarea:focus { outline: none; border-color: var(--accent); }
+    button {
+      padding: .75rem 1.4rem; background: var(--accent); color: #fff;
+      border: none; border-radius: 8px; font-size: .95rem; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    button:hover    { background: var(--accent-dark); }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    .hint { font-size: .75rem; color: var(--muted); margin-top: .5rem; }
+
+    /* ── Loading ── */
+    #loading { text-align: center; padding: 3rem 1rem; color: var(--muted); }
+    .spinner {
+      width: 2rem; height: 2rem; border: 3px solid var(--border);
+      border-top-color: var(--accent); border-radius: 50%;
+      animation: spin .75s linear infinite; margin: 0 auto .75rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Error ── */
+    .error-card { background: var(--red-bg); border: 1px solid var(--red-border); color: var(--red-text); border-radius: 10px; padding: 1rem 1.25rem; margin-top: 1.25rem; }
+
+    /* ── Score card ── */
+    .score-card {
+      border-radius: 12px; padding: 1.1rem 1.4rem; margin-top: 1.25rem;
+      display: flex; align-items: center; gap: 1rem;
+      border: 1.5px solid transparent;
+    }
+    .score-card.red    { background: var(--red-bg);    border-color: var(--red-border);    color: var(--red-text); }
+    .score-card.yellow { background: var(--yellow-bg); border-color: var(--yellow-border); color: var(--yellow-text); }
+    .score-card.green  { background: var(--green-bg);  border-color: var(--green-border);  color: var(--green-text); }
+    .stars        { font-size: 1.6rem; color: var(--star); letter-spacing: 1px; flex-shrink: 0; }
+    .score-meta   {}
+    .score-label  { font-weight: 700; font-size: 1rem; }
+    .score-rationale { font-size: .85rem; margin-top: .2rem; opacity: .85; }
+
+    /* ── Synthesis ── */
+    .synthesis-card { background: var(--card); border-radius: 12px; padding: 1.4rem 1.5rem; margin-top: 1.25rem; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .section-label  { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--accent); margin-bottom: .85rem; }
+    .synthesis-body { line-height: 1.75; font-size: .95rem; }
+    .synthesis-body h2 { font-size: 1.05rem; margin: 1.1rem 0 .4rem; }
+    .synthesis-body h3 { font-size: .95rem;  margin: .9rem 0 .35rem; }
+    .synthesis-body p  { margin: .5rem 0; }
+    .synthesis-body ul, .synthesis-body ol { padding-left: 1.4rem; margin: .4rem 0; }
+    .synthesis-body li { margin: .2rem 0; }
+    .synthesis-body table { border-collapse: collapse; width: 100%; margin: .75rem 0; font-size: .85rem; }
+    .synthesis-body th, .synthesis-body td { border: 1px solid var(--border); padding: .35rem .6rem; text-align: left; }
+    .synthesis-body th { background: #f9fafb; font-weight: 600; }
+    .synthesis-body code { background: #f3f4f6; padding: .1em .35em; border-radius: 4px; font-size: .85em; }
+    .synthesis-body pre { background: #f3f4f6; padding: 1rem; border-radius: 8px; overflow-x: auto; margin: .75rem 0; }
+    .synthesis-body pre code { background: none; padding: 0; }
+    .synthesis-body hr { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
+
+    /* ── Proposers ── */
+    .proposers-section { margin-top: 1.5rem; }
+    .proposers-label { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: .6rem; }
+    details {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; margin-bottom: .5rem; overflow: hidden;
+    }
+    summary {
+      padding: .8rem 1rem; cursor: pointer; font-size: .875rem; font-weight: 600;
+      display: flex; align-items: center; gap: .6rem; list-style: none;
+      user-select: none;
+    }
+    summary::-webkit-details-marker { display: none; }
+    .chevron { font-size: .65rem; color: var(--muted); transition: transform .18s; flex-shrink: 0; }
+    details[open] .chevron { transform: rotate(90deg); }
+    .model-badge {
+      font-size: .68rem; font-weight: 600; padding: .15em .55em;
+      border-radius: 999px; background: #ede9fe; color: #5b21b6;
+      letter-spacing: .02em; flex-shrink: 0;
+    }
+    .error-badge { background: #fee2e2; color: #dc2626; }
+    .proposer-body {
+      padding: .1rem 1rem 1rem; font-size: .825rem; line-height: 1.65;
+      white-space: pre-wrap; color: #374151; border-top: 1px solid var(--border);
+    }
+
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Mixture of Agents</h1>
+  <p>5 models queried in parallel &middot; Claude Sonnet aggregates &amp; scores the responses</p>
+</header>
+
+<main>
+  <div class="input-card">
+    <div class="input-row">
+      <textarea id="prompt" placeholder="Ask anything…" rows="3"></textarea>
+      <button id="submit">Ask</button>
+    </div>
+    <p class="hint">Tip: press <kbd>⌘ Enter</kbd> to submit</p>
+  </div>
+
+  <div id="loading" hidden>
+    <div class="spinner"></div>
+    <p>Querying models in parallel…</p>
+  </div>
+
+  <div id="error-card" class="error-card" hidden></div>
+
+  <div id="score-card" class="score-card" hidden>
+    <div class="stars" id="stars"></div>
+    <div class="score-meta">
+      <div class="score-label" id="score-label"></div>
+      <div class="score-rationale" id="score-rationale"></div>
+    </div>
+  </div>
+
+  <div id="synthesis-card" class="synthesis-card" hidden>
+    <div class="section-label">Synthesis &middot; Claude Sonnet</div>
+    <div class="synthesis-body" id="synthesis-body"></div>
+  </div>
+
+  <div id="proposers-section" class="proposers-section" hidden>
+    <div class="proposers-label">Proposer Responses</div>
+    <div id="proposers-list"></div>
+  </div>
+</main>
+
+<script>
+  const submitBtn   = document.getElementById('submit');
+  const promptEl    = document.getElementById('prompt');
+  const loadingEl   = document.getElementById('loading');
+  const errorCard   = document.getElementById('error-card');
+  const scoreCard   = document.getElementById('score-card');
+  const starsEl     = document.getElementById('stars');
+  const scoreLabelEl    = document.getElementById('score-label');
+  const scoreRationaleEl = document.getElementById('score-rationale');
+  const synthesisCard  = document.getElementById('synthesis-card');
+  const synthesisBody  = document.getElementById('synthesis-body');
+  const proposersSection = document.getElementById('proposers-section');
+  const proposersList    = document.getElementById('proposers-list');
+
+  const show = (...els) => els.forEach(e => (e.hidden = false));
+  const hide = (...els) => els.forEach(e => (e.hidden = true));
+
+  function scoreColor(n) {
+    if (n <= 2) return 'red';
+    if (n === 3) return 'yellow';
+    return 'green';
+  }
+
+  function renderStars(n) {
+    return '★'.repeat(n) + '☆'.repeat(5 - n);
+  }
+
+  function render(data) {
+    // Score card
+    const score = data.consensus_score;
+    if (score != null) {
+      starsEl.textContent = renderStars(score);
+      scoreLabelEl.textContent = `Consensus  ${score}/5`;
+      scoreRationaleEl.textContent = data.score_rationale || '';
+      scoreCard.className = `score-card ${scoreColor(score)}`;
+      show(scoreCard);
+    }
+
+    // Synthesis — render markdown
+    synthesisBody.innerHTML = marked.parse(data.synthesis || '');
+    show(synthesisCard);
+
+    // Proposers
+    proposersList.innerHTML = '';
+    (data.proposers || []).forEach(p => {
+      const details  = document.createElement('details');
+      const summary  = document.createElement('summary');
+      const chevron  = document.createElement('span');
+      chevron.className = 'chevron';
+      chevron.textContent = '▶';
+
+      const badge = document.createElement('span');
+      badge.className = p.error ? 'model-badge error-badge' : 'model-badge';
+      badge.textContent = p.model_short;
+
+      const name = document.createElement('span');
+      name.textContent = p.model_short;
+
+      summary.appendChild(chevron);
+      summary.appendChild(badge);
+
+      const body = document.createElement('div');
+      body.className = 'proposer-body';
+      body.textContent = p.error
+        ? `ERROR: ${p.error}`
+        : (p.response || '(empty response)');
+
+      details.appendChild(summary);
+      details.appendChild(body);
+      proposersList.appendChild(details);
+    });
+    show(proposersSection);
+  }
+
+  async function runQuery() {
+    const prompt = promptEl.value.trim();
+    if (!prompt) return;
+
+    submitBtn.disabled = true;
+    hide(scoreCard, synthesisCard, proposersSection, errorCard);
+    show(loadingEl);
+
+    try {
+      const res = await fetch('/query', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt }),
+      });
+      if (!res.ok) {
+        const msg = await res.text();
+        throw new Error(`Server error ${res.status}: ${msg}`);
+      }
+      const data = await res.json();
+      render(data);
+    } catch (err) {
+      errorCard.textContent = err.message;
+      show(errorCard);
+    } finally {
+      hide(loadingEl);
+      submitBtn.disabled = false;
+    }
+  }
+
+  submitBtn.addEventListener('click', runQuery);
+  promptEl.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) runQuery();
+  });
+</script>
+
+</body>
+</html>
