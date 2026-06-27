@@ -22,7 +22,7 @@ def main() -> None:
         print("Error: no prompt provided.", file=sys.stderr)
         sys.exit(1)
 
-    print("Querying 4 proposer models in parallel...\n")
+    print("Querying proposer models in parallel...\n")
 
     proposals, synthesis = run(prompt)
 
@@ -40,7 +40,16 @@ def main() -> None:
     print("\n" + "=" * 60)
     print("AGGREGATED SYNTHESIS  (Claude Sonnet)")
     print("=" * 60 + "\n")
-    print(synthesis)
+
+    score = synthesis.get("consensus_score")
+    rationale = synthesis.get("score_rationale")
+    if score is not None:
+        stars = "★" * score + "☆" * (5 - score)
+        print(f"CONSENSUS  {stars}  {score}/5")
+        if rationale:
+            print(f"{rationale}\n")
+
+    print(synthesis["text"])
 
 
 if __name__ == "__main__":

@@ -1,4 +1,5 @@
 import os
+import re
 import anthropic
 from .config import AGGREGATOR_MODEL, AGGREGATOR_MAX_TOKENS
 
@@ -21,7 +22,20 @@ Format your response exactly as:
 <your final answer>
 
 ## Agreement & Dissent
-<concise notes on where models agreed and where they diverged, naming models by their short ID>\
+<concise notes on where models agreed and where they diverged, naming models by their short ID>
+
+## Consensus Score
+SCORE: N/5
+RATIONALE: <one sentence explaining the score>
+
+Where N is an integer 1–5:
+  1 = strong disagreement across models
+  2 = more disagreement than agreement
+  3 = mixed — some agreement, some meaningful divergence
+  4 = broad agreement with minor differences
+  5 = full consensus, no meaningful disagreement
+
+Base the score only on models that returned substantive responses — ignore errors.\
 """
 
 
@@ -36,7 +50,17 @@ def _build_user_message(prompt: str, proposals: list[dict]) -> str:
     return "\n".join(lines)
 
 
-def aggregate(prompt: str, proposals: list[dict]) -> str:
+def _parse_aggregation(text: str) -> dict:
+    score_match = re.search(r'SCORE:\s*(\d)/5', text)
+    rationale_match = re.search(r'RATIONALE:\s*(.+)', text)
+    return {
+        "text": text,
+        "consensus_score": int(score_match.group(1)) if score_match else None,
+        "score_rationale": rationale_match.group(1).strip() if rationale_match else None,
+    }
+
+
+def aggregate(prompt: str, proposals: list[dict]) -> dict:
     client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
     message = client.messages.create(
         model=AGGREGATOR_MODEL,
@@ -44,4 +68,4 @@ def aggregate(prompt: str, proposals: list[dict]) -> str:
         system=_SYSTEM_PROMPT,
         messages=[{"role": "user", "content": _build_user_message(prompt, proposals)}],
     )
-    return message.content[0].text
+    return _parse_aggregation(message.content[0].text)

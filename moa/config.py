@@ -1,8 +1,8 @@
 PROPOSER_MODELS = [
-    "nvidia/nemotron-3-super-120b-a12b:free",  # 120B MoE, confirmed working
-    "openai/gpt-oss-20b:free",                 # 20B MoE, OpenAI open-weight
-    "nvidia/nemotron-3-nano-30b-a3b:free",        # 30B MoE, replacing llama-3.2-3b (returned None)
-    "nvidia/nemotron-nano-9b-v2:free",          # 9B, reasoning-capable
+    "nvidia/nemotron-3-ultra-550b-a55b:free",   # 550B MoE, replaces nemotron-120b (garbage tokens)
+    "openai/gpt-oss-120b:free",                # 120B MoE, upgrade from gpt-oss-20b
+    "nvidia/nemotron-3-nano-30b-a3b:free",     # 30B MoE
+    "nvidia/nemotron-nano-9b-v2:free",         # 9B, reasoning-capable
 ]
 
 GEMINI_MODEL = "gemini-2.5-flash"
