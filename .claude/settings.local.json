@@ -11,7 +11,11 @@
       "Bash(git push *)",
       "Bash(gh auth *)",
       "Bash(git config *)",
-      "Bash(ssh -T git@github.com)"
+      "Bash(ssh -T git@github.com)",
+      "Bash(gh repo *)",
+      "Bash(git ls-tree *)",
+      "Bash(gh pr create --title 'Initial MoA POC — parallel proposers + Claude Sonnet aggregator' --body ' *)",
+      "Bash(cat ~/.claude/CLAUDE.md 2>/dev/null || echo \"FILE_NOT_FOUND\")"
     ]
   }
 }
