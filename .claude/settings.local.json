@@ -15,7 +15,13 @@
       "Bash(gh repo *)",
       "Bash(git ls-tree *)",
       "Bash(gh pr create --title 'Initial MoA POC — parallel proposers + Claude Sonnet aggregator' --body ' *)",
-      "Bash(cat ~/.claude/CLAUDE.md 2>/dev/null || echo \"FILE_NOT_FOUND\")"
+      "Bash(cat ~/.claude/CLAUDE.md 2>/dev/null || echo \"FILE_NOT_FOUND\")",
+      "Bash(git checkout *)",
+      "Bash(python3 main.py -p \"Does intermittent fasting extend lifespan in humans?\")",
+      "Bash(python3 main.py -p \"Was the 2003 Iraq invasion legal under international law?\")",
+      "Bash(python3 main.py -p \"Is consciousness computable?\")",
+      "Bash(gh pr create --title 'feat: add 1-5 consensus scoring with star rendering' --body ' *)",
+      "Bash(gh pr create --title 'feat: add 1-5 consensus scoring with star rendering' --body '## Summary *)"
     ]
   }
 }
