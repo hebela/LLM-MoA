@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pip install *)",
+      "Bash(pip3 install *)",
+      "Bash(python3 main.py -p \"What is the difference between a mutex and a semaphore?\")",
+      "Bash(git init *)",
+      "Bash(git add *)"
+    ]
+  }
+}
